@@ -2,7 +2,6 @@
 #define PROCESS_H
 
 #include <string>
-#include <sys/types.h>
 
 struct Process {
     std::string name;
@@ -14,7 +13,6 @@ struct Process {
     int finish_time;
     int turnaround_time;
     float norm_turn;
-    pid_t system_pid;
     bool is_completed;
 
     Process(std::string n = "", int arr = 0, int serv = 0, int prio = 0, int tix = 100);

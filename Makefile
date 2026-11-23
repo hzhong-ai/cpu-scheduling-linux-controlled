@@ -1,7 +1,7 @@
 CXX = g++
 CXXFLAGS = -O3 -Wall -std=c++17 -Iinclude
 
-SRCS = src/process.cpp src/scheduler.cpp src/fcfs.cpp src/queue_scheduler.cpp src/priority.cpp src/lottery.cpp src/linux_controller.cpp src/parser.cpp src/main.cpp
+SRCS = src/process.cpp src/scheduler.cpp src/fcfs.cpp src/queue_scheduler.cpp src/priority.cpp src/lottery.cpp src/parser.cpp src/main.cpp
 OBJS = $(SRCS:.cpp=.o)
 TARGET = scheduler
 
@@ -26,5 +26,7 @@ test: all
 	./scheduler < testcases/01b-input.txt
 	@echo "Running Queue (RR) Trace test..."
 	./scheduler < testcases/02a-input.txt
+	@echo "Running Lottery test..."
+	./scheduler < testcases/lottery_input.txt
 
 .PHONY: all clean test

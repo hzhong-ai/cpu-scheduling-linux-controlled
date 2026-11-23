@@ -6,22 +6,15 @@
 #include "queue_scheduler.h"
 #include "priority.h"
 #include "lottery.h"
-#include "linux_controller.h"
 
 int main(int argc, char* argv[]) {
     if (argc > 1) {
         std::string arg = argv[1];
         if (arg == "--help" || arg == "-h") {
-            std::cout << "CPU Scheduling Algorithms (Modular C++ Linux Edition)\n";
+            std::cout << "CPU Scheduling Algorithms (Modular C++ Edition)\n";
+            std::cout << "Supported Schedulers: FCFS, Priority (Aging), Queue (Round Robin), Lottery\n";
             std::cout << "Usage:\n";
-            std::cout << "  ./scheduler < input.txt                  Standard simulation mode\n";
-            std::cout << "  ./scheduler --controlled-env [algo]      Run real Linux controlled environment demo\n";
-            std::cout << "                                           Algorithms: FCFS, Priority, Queue, Lottery\n";
-            return 0;
-        } else if (arg == "--controlled-env" || arg == "--linux") {
-            std::string algo = (argc > 2) ? argv[2] : "Lottery";
-            LinuxController controller;
-            controller.run_controlled_demo(algo, 40);
+            std::cout << "  ./scheduler < input.txt\n";
             return 0;
         }
     }
