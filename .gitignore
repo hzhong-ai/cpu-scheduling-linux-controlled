@@ -1,0 +1,11 @@
+# Build outputs
+*.o
+scheduler
+lab4
+build/
+bin/
+
+# Temporary files
+*.swp
+*~
+.DS_Store
