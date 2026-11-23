@@ -11,7 +11,7 @@ A modular C++ implementation of fundamental CPU scheduling algorithms, designed 
   - [3. Queue (Round Robin - RR)](#3-queue-round-robin---rr)
   - [4. Lottery Scheduling](#4-lottery-scheduling)
 - [Project Architecture](#project-architecture)
-- [IEEE Format Technical Guide](#ieee-format-technical-guide)
+- [Guía de Uso Práctica (PDF)](#guía-de-uso-práctica-pdf)
 - [Compilation and Build](#compilation-and-build)
 - [Usage Instructions](#usage-instructions)
 - [Input & Output Specification](#input--output-specification)
@@ -50,7 +50,7 @@ cpu-scheduling-linux/
 ├── Makefile                # Build automation with make
 ├── CMakeLists.txt          # Modern CMake build configuration
 ├── README.md               # Project documentation
-├── IEEE_CPU_Scheduling_Guide.pdf # IEEE format technical guide (B&W)
+├── Guia_de_Uso_Planificadores_CPU.pdf # Guía de uso práctica paso a paso (B&W)
 ├── include/
 │   ├── process.h           # Process data structure
 │   ├── scheduler.h         # Abstract base scheduler class
@@ -73,11 +73,11 @@ cpu-scheduling-linux/
 
 ---
 
-## IEEE Format Technical Guide
+## Guía de Uso Práctica (PDF)
 
-A comprehensive, publication-style technical paper formatted according to the official **IEEE two-column black-and-white standard** is included in the repository:
-* **PDF File:** `IEEE_CPU_Scheduling_Guide.pdf`
-* Covers mathematical formulations, formal proofs against starvation, time complexity theorems, and comparative trade-off matrices for all 4 schedulers.
+Una guía completa y práctica de uso paso a paso en español está incluida en el repositorio:
+* **Archivo PDF:** `Guia_de_Uso_Planificadores_CPU.pdf`
+* Contiene instrucciones de compilación, sintaxis de archivos de entrada, explicación de los 4 algoritmos, interpretación del Diagrama de Gantt ASCII (`*` y `.`), métricas numéricas y resolución de problemas comunes.
 
 ---
 
