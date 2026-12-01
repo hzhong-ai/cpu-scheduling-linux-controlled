@@ -2,21 +2,13 @@
 #include <vector>
 #include <queue>
 #include <string>
+#include "process.h"
 
 using namespace std;
 
 #define QUANTUM 3
 
-struct Process {
-    string name;
-    int arrival_time = 0;
-    int service_time = 0;
-    int finish_time = 0;
-    int turnaround_time = 0;
-    int waiting_time = 0;
-};
-
-static void run_round_robin(vector<Process>& procs, int quantum, vector<vector<char>>& timeline, int last_instant) {
+static void run_round_robin(vector<Process>& procs, int quantum, int last_instant) {
     queue<int> ready;
     vector<int> remaining(procs.size(), 0);
     for (size_t i = 0; i < procs.size(); ++i) {
@@ -35,7 +27,6 @@ static void run_round_robin(vector<Process>& procs, int quantum, vector<vector<c
             int idx = ready.front();
             remaining[idx]--;
             q_left--;
-            timeline[t][idx] = '*';
 
             while (j < n && procs[j].arrival_time == t + 1) {
                 ready.push(j++);
@@ -58,12 +49,6 @@ static void run_round_robin(vector<Process>& procs, int quantum, vector<vector<c
             }
         }
     }
-
-    for (size_t i = 0; i < procs.size(); ++i) {
-        for (int t = procs[i].arrival_time; t < procs[i].finish_time && t < last_instant; ++t) {
-            if (timeline[t][i] != '*') timeline[t][i] = '.';
-        }
-    }
 }
 
 int main() {
@@ -80,26 +65,21 @@ int main() {
         last_instant = start + p.service_time;
     }
 
-    vector<vector<char>> timeline(last_instant, vector<char>(procs.size(), ' '));
-    run_round_robin(procs, QUANTUM, timeline, last_instant);
+    run_round_robin(procs, QUANTUM, last_instant);
 
     cout << "Round Robin (Q=" << QUANTUM << ")\n";
-    cout << "Proceso\tLlegada\tRafaga\tFin\tTAT\tEspera\n";
+    cout << "Proceso   Llegada   Rafaga   Fin   TAT   Espera\n";
     double sum_wait = 0.0;
     for (const auto& p : procs) {
-        cout << p.name << "\t" << p.arrival_time << "\t" << p.service_time << "\t"
-             << p.finish_time << "\t" << p.turnaround_time << "\t" << p.waiting_time << "\n";
+        cout << p.name << "        "
+             << p.arrival_time << "         "
+             << p.service_time << "        "
+             << p.finish_time << "     "
+             << p.turnaround_time << "     "
+             << p.waiting_time << "\n";
         sum_wait += p.waiting_time;
     }
-    cout << "Tiempo de espera promedio: " << (sum_wait / procs.size()) << "\n\n";
+    cout << "\nTiempo de espera promedio: " << (sum_wait / procs.size()) << "\n";
 
-    cout << "Timeline ('*' = ejecutando, '.' = esperando)\n";
-    for (size_t i = 0; i < procs.size(); ++i) {
-        cout << procs[i].name << " |";
-        for (int t = 0; t < last_instant; ++t) {
-            cout << timeline[t][i];
-        }
-        cout << "|\n";
-    }
     return 0;
 }
