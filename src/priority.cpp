@@ -1,10 +1,6 @@
 #include <iostream>
-#include <fstream>
-#include <sstream>
-#include <filesystem>
 #include <vector>
+#include <algorithm>
 #include <string>
-#include <unistd.h>
 
 using namespace std;
-namespace fs = filesystem;
