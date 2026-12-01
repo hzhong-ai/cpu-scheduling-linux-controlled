@@ -17,7 +17,7 @@ struct Priority_Process{
 };
 
 
-static void run_priority(vector<Process>& procs, int threshold, int step, int last_instant){
+static void run_priority(vector<Priority_Process>& procs, int threshold, int step, int last_instant){
     vector<int> ready; 
     int n = static_cast<int>(procs.size());
 
@@ -81,23 +81,24 @@ static void run_priority(vector<Process>& procs, int threshold, int step, int la
 }
 
 int main() {
-    vector<Process> procs = {
-        {"P1", 0, 5, 5},
-        {"P2", 1, 3, 6},
-        {"P3", 2, 8, 1},
-        {"P4", 3, 2, 2}
+    vector<Priority_Process> procs = {
+        {{"P1", 0, 5}, 5},
+        {{"P2", 1, 3}, 6},
+        {{"P3", 2, 8}, 1},
+        {{"P4", 3, 2}, 2}
     };
 
     int last_instant = 0;
     for (const auto& p : procs) {
-        int start = (last_instant > p.arrival_time) ? last_instant : p.arrival_time;
-        last_instant = start + p.service_time;
+        int start = (last_instant > p.proc.arrival_time) ? last_instant : p.proc.arrival_time;
+        last_instant = start + p.proc.service_time;
     }
 
     int threshold = 3;
     int step = 1;
-
-    cout << "Priority Preemptive: (THRESHOLD=" << threshold << ", STEP: " << step << ")\n;
+    
+    run_priority(procs, threshold, step, last_instant);
+    cout << "Priority Preemptive: (THRESHOLD=" << threshold << ", STEP: " << step << ")\n";
     cout << "Proceso   Llegada   Prioridad  Rafaga   Fin   TAT   Espera\n";
     
     double sum_wait = 0.0;
@@ -109,7 +110,7 @@ int main() {
              << p.proc.finish_time << "     "
              << p.proc.turnaround_time << "     "
              << p.proc.waiting_time << "\n";
-        sum_wait += p.waiting_time;
+        sum_wait += p.proc.waiting_time;
     }
     cout << "\nTiempo de espera promedio: " << (sum_wait / procs.size()) << "\n";
 
