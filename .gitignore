@@ -1,11 +1,4 @@
-# Build outputs
+bench_tmp
+round_robin
+round_robin_resultado.txt
 *.o
-scheduler
-lab4
-build/
-bin/
-
-# Temporary files
-*.swp
-*~
-.DS_Store
