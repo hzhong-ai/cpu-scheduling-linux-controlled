@@ -82,10 +82,10 @@ static void run_priority(vector<Process>& procs, int threshold, int step, int la
 
 int main() {
     vector<Process> procs = {
-        {"P1", 0, 5},
-        {"P2", 1, 3},
-        {"P3", 2, 8},
-        {"P4", 3, 2}
+        {"P1", 0, 5, 5},
+        {"P2", 1, 3, 6},
+        {"P3", 2, 8, 1},
+        {"P4", 3, 2, 2}
     };
 
     int last_instant = 0;
@@ -102,12 +102,13 @@ int main() {
     
     double sum_wait = 0.0;
     for (const auto& p : procs) {
-        cout << p.name << "        "
-             << p.arrival_time << "         "
-             << p.service_time << "        "
-             << p.finish_time << "     "
-             << p.turnaround_time << "     "
-             << p.waiting_time << "\n";
+        cout << p.proc.name << "        "
+             << p.proc.arrival_time << "         "
+             << p.initial_priority << "        "
+             << p.proc.service_time << "        "
+             << p.proc.finish_time << "     "
+             << p.proc.turnaround_time << "     "
+             << p.proc.waiting_time << "\n";
         sum_wait += p.waiting_time;
     }
     cout << "\nTiempo de espera promedio: " << (sum_wait / procs.size()) << "\n";
