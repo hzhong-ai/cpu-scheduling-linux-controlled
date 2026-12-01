@@ -1,14 +1,12 @@
-#include <algorithm>
-#include <cctype>
-#include <chrono>
+#include <iostream>
+#include <fstream>
+#include <sstream>
+#include <filesystem>
+#include <vector>
+#include <string>
 #include <cstdlib>
 #include <ctime>
-#include <filesystem>
-#include <fstream>
-#include <iomanip>
-#include <iostream>
-#include <sstream>
-#include <string>
-#include <thread>
 #include <unistd.h>
-#include <vector>
+
+using namespace std;
+namespace fs = filesystem;
