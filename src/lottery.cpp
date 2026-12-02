@@ -5,19 +5,80 @@
 #include <ctime>
 #include <random> // Librería para generar números pseudoaleatorios
 #include "process.h"
+#include <queue>
 
 using namespace std;
 
 #define QUANTUM 3
 
-static void run_lottery_scheduling(vector<Process>& procs, int quantum, int last instant){
+static int ticketsroll(int min, int max){
+  static std::random_device rd;
+  static std::mt19937 gen(rd());
+  std::uniform_int_distribution<int> dist(min, max);
+  return dist(gen);
+}
+
+static void reroll(int &lottery, const int &total_boletos, std::mt19937 &mt){
+  std::uniform_int_distribution<> dist(0, total_boletos-1);
+  lottery = dist(mt);
+}
+static void run_lottery_scheduling(vector<Process>& procs, int quantum, int last_instant){
   queue<int> ready;
-  vector<int> remaining(procs.size(), 0)
-  for(size_t i=0; i<procs.size, i++){
+  vector<int> remaining(procs.size(), 0);
+  for(size_t i=0; i<procs.size(); i++){
     remaining[i] = procs[i].service_time;
   }
+  vector<int> tickets(procs.size(), 0);
+  int total_tickets = 0;
   std::random_device rd;
   std::mt19937 gen(rd());
-  //std::uniform_int_distribution<> dist(0, procs.size()); - Rango del sorteo
-
+  int j = 0;
+  int n = static_cast<int>(procs.size());
+  while(j < n && procs[j].arrival_time == 0){
+    tickets[j] = ticketsroll(1, 100);
+    total_tickets += tickets[j];
+    j++;
+  }
+  int lottery;
+  int q_left = quantum;
+  for(int t=0; t < last_instant; t++){
+    if(ready.empty() && total_tickets > 0){
+      reroll(lottery, total_tickets, gen);
+      int idx = 0;
+      int acum = 0;
+      while(idx < tickets.size()){
+          if(remaining[idx] > 0){
+            acum += tickets[idx];
+            if(acum > lottery){
+              ready.push(idx);
+              q_left = quantum;
+              break;
+          }
+        }
+        idx++;
+      }
+    }
+    if(!ready.empty()){
+      int idx = ready.front();
+      remaining[idx]--;
+      q_left--;
+      if (remaining[idx] == 0) {
+                procs[idx].finish_time = t + 1;
+                procs[idx].turnaround_time = procs[idx].finish_time - procs[idx].arrival_time;
+                procs[idx].waiting_time = procs[idx].turnaround_time - procs[idx].service_time;
+                total_tickets -= tickets[idx];
+                tickets[idx] = 0;
+                ready.pop();
+                q_left = quantum;
+            } else if (q_left == 0) {
+                ready.pop();
+                q_left = quantum;
+            }
+        }
+     while (j < n && procs[j].arrival_time == t + 1) {
+                tickets[j] = ticketsroll(1,100);
+                total_tickets += tickets[j];
+                j++;
+        }
+    }
 }
