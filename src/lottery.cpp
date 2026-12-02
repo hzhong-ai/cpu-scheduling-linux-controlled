@@ -82,3 +82,36 @@ static void run_lottery_scheduling(vector<Process>& procs, int quantum, int last
         }
     }
 }
+
+int main() {
+    vector<Process> procs = {
+        {"P1", 0, 5},
+        {"P2", 1, 3},
+        {"P3", 2, 8},
+        {"P4", 3, 2}
+    };
+
+    int last_instant = 0;
+    for (const auto& p : procs) {
+        int start = (last_instant > p.arrival_time) ? last_instant : p.arrival_time;
+        last_instant = start + p.service_time;
+    }
+
+    run_lottery_scheduling(procs, QUANTUM, last_instant);
+
+    cout << "Quantum =" << QUANTUM << ")\n";
+    cout << "Proceso   Llegada   Rafaga   Fin   TAT   Espera\n";
+    double sum_wait = 0.0;
+    for (const auto& p : procs) {
+        cout << p.name << "        "
+             << p.arrival_time << "         "
+             << p.service_time << "        "
+             << p.finish_time << "     "
+             << p.turnaround_time << "     "
+             << p.waiting_time << "\n";
+        sum_wait += p.waiting_time;
+    }
+    cout << "\nTiempo de espera promedio: " << (sum_wait / procs.size()) << "\n";
+
+    return 0;
+}
