@@ -2,7 +2,7 @@
 #include <vector>
 #include <algorithm>
 #include <string>
-#include "process.h"
+#include "../lib/process.h"
 
 using namespace std;
 
@@ -31,19 +31,22 @@ static void run_priority(vector<Priority_Process>& procs, int threshold, int ste
         procs[j].last_ready = 0;
         ready.push_back(j++);
     }
-
+    
+   bool occupied = false;
    for (int t = 0; t < last_instant; ++t) {
         if (!ready.empty()) {
-            sort(ready.begin(), ready.end(), [&](int a, int b) {
-                if (procs[a].current_priority != procs[b].current_priority) {
-                    return procs[a].current_priority < procs[b].current_priority;
-                }
-                if (procs[a].last_ready != procs[b].last_ready) {
-                    return procs[a].last_ready < procs[b].last_ready; 
-                }
-                return a < b;
-            });
-
+            if(!occupied){
+                sort(ready.begin(), ready.end(), [&](int a, int b) {
+                    if (procs[a].current_priority != procs[b].current_priority) {
+                        return procs[a].current_priority < procs[b].current_priority;
+                    }
+                    if (procs[a].last_ready != procs[b].last_ready) {
+                        return procs[a].last_ready < procs[b].last_ready; 
+                    }
+                    return a < b;
+                });
+                occupied = true;
+            }
             int idx = ready[0]; 
             procs[idx].remaining--;
             procs[idx].ticks = 0;
@@ -70,6 +73,7 @@ static void run_priority(vector<Priority_Process>& procs, int threshold, int ste
                 procs[idx].proc.turnaround_time = procs[idx].proc.finish_time - procs[idx].proc.arrival_time;
                 procs[idx].proc.waiting_time = procs[idx].proc.turnaround_time - procs[idx].proc.service_time;
                 ready.erase(ready.begin());
+                occupied = false;
             }
         } else {
             while (j < n && procs[j].proc.arrival_time == t + 1) {
@@ -98,17 +102,17 @@ int main() {
     int step = 1;
     
     run_priority(procs, threshold, step, last_instant);
-    cout << "Priority Preemptive: (THRESHOLD=" << threshold << ", STEP: " << step << ")\n";
+    cout << "Priority Non-Preemptive: (THRESHOLD=" << threshold << ", STEP: " << step << ")\n";
     cout << "Proceso   Llegada   Prioridad  Rafaga   Fin   TAT   Espera\n";
     
     double sum_wait = 0.0;
     for (const auto& p : procs) {
         cout << p.proc.name << "        "
              << p.proc.arrival_time << "         "
-             << p.initial_priority << "        "
-             << p.proc.service_time << "        "
-             << p.proc.finish_time << "     "
-             << p.proc.turnaround_time << "     "
+             << p.initial_priority << "         "
+             << p.proc.service_time << "         "
+             << p.proc.finish_time << "       "
+             << p.proc.turnaround_time << "       "
              << p.proc.waiting_time << "\n";
         sum_wait += p.proc.waiting_time;
     }
