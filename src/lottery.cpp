@@ -46,7 +46,7 @@ static void run_lottery_scheduling(vector<Process>& procs, int quantum, int last
       reroll(lottery, total_tickets, gen);
       int idx = 0;
       int acum = 0;
-      while(idx < tickets.size()){
+      while(static_cast<size_t>(idx) < tickets.size()){
           if(remaining[idx] > 0){
             acum += tickets[idx];
             if(acum > lottery){
