@@ -28,15 +28,15 @@ static void run_lottery_scheduling(vector<Process>& procs, int quantum, int last
   for(size_t i=0; i<procs.size(); i++){
     remaining[i] = procs[i].service_time;
   }
-  vector<int> tickets(procs.size(), 0);
+  //vector<int> tickets(procs.size(), 0);
   int total_tickets = 0;
   std::random_device rd;
   std::mt19937 gen(rd());
   int j = 0;
   int n = static_cast<int>(procs.size());
   while(j < n && procs[j].arrival_time == 0){
-    tickets[j] = ticketsroll(1, 100);
-    total_tickets += tickets[j];
+    procs[j].priority = ticketsroll(1, 100);
+    total_tickets += procs[j].priority;
     j++;
   }
   int lottery;
@@ -46,9 +46,9 @@ static void run_lottery_scheduling(vector<Process>& procs, int quantum, int last
       reroll(lottery, total_tickets, gen);
       int idx = 0;
       int acum = 0;
-      while(static_cast<size_t>(idx) < tickets.size()){
+      while(static_cast<size_t>(idx) < remaining.size()){
           if(remaining[idx] > 0){
-            acum += tickets[idx];
+            acum += procs[idx].priority;
             if(acum > lottery){
               ready.push(idx);
               q_left = quantum;
@@ -66,8 +66,8 @@ static void run_lottery_scheduling(vector<Process>& procs, int quantum, int last
                 procs[idx].finish_time = t + 1;
                 procs[idx].turnaround_time = procs[idx].finish_time - procs[idx].arrival_time;
                 procs[idx].waiting_time = procs[idx].turnaround_time - procs[idx].service_time;
-                total_tickets -= tickets[idx];
-                tickets[idx] = 0;
+                total_tickets -= procs[idx].priority;
+                procs[idx].priority = 0;
                 ready.pop();
                 q_left = quantum;
             } else if (q_left == 0) {
@@ -76,8 +76,8 @@ static void run_lottery_scheduling(vector<Process>& procs, int quantum, int last
             }
         }
      while (j < n && procs[j].arrival_time == t + 1) {
-                tickets[j] = ticketsroll(1,100);
-                total_tickets += tickets[j];
+                procs[j].priority = ticketsroll(1,100);
+                total_tickets += procs[j].priority;
                 j++;
         }
     }
