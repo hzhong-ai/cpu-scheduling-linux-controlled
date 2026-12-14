@@ -1,8 +1,10 @@
 #include <iostream>
+#include <iomanip>
 #include <vector>
 #include <algorithm>
 #include <string>
 #include "../lib/process.h"
+#include "../lib/parser.h"
 
 using namespace std;
 
@@ -56,34 +58,29 @@ static void run_priority(vector<Process>& procs, int threshold, int step){
     }
 }
 
-int main() {
-    vector<Process> procs = {
-        {"P1", 0, 5},
-        {"P2", 1, 3},
-        {"P3", 2, 8},
-        {"P4", 3, 2}
-    };
-    procs[0].priority = 5;
-    procs[1].priority = 6;
-    procs[2].priority = 1;
-    procs[3].priority = 2;
+int main(int argc, char* argv[]) {
+    vector<Process> procs = parse_processes(argc, argv);
+    if (procs.empty()) {
+        cerr << "No se encontraron procesos reales validos en /proc.\n";
+        return 1;
+    }
 
     int threshold = 3;
     int step = 1;
     
     run_priority(procs, threshold, step);
     cout << "Priority Non-Preemptive: (THRESHOLD=" << threshold << ", STEP: " << step << ")\n";
-    cout << "Proceso   Llegada   Prioridad  Rafaga   Fin   TAT   Espera\n";
+    cout << left << setw(9) << "PID" << setw(17) << "Proceso"
+         << setw(9) << "Llegada" << setw(11) << "Prioridad"
+         << setw(9) << "Rafaga" << setw(7) << "Fin"
+         << setw(7) << "TAT" << "Espera\n";
     
     double sum_wait = 0.0;
     for (const auto& p : procs) {
-        cout << p.name << "        "
-             << p.arrival_time << "         "
-             << p.priority << "         "
-             << p.service_time << "        "
-             << p.finish_time << "     "
-             << p.turnaround_time << "     "
-             << p.waiting_time << "\n";
+        cout << left << setw(9) << p.pid << setw(17) << p.name
+             << setw(9) << p.arrival_time << setw(11) << p.priority
+             << setw(9) << p.service_time << setw(7) << p.finish_time
+             << setw(7) << p.turnaround_time << p.waiting_time << "\n";
         sum_wait += p.waiting_time;
     }
     cout << "\nTiempo de espera promedio: " << (sum_wait / procs.size()) << "\n";

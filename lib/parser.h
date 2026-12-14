@@ -149,6 +149,7 @@ inline std::vector<Process> parse_processes(int argc, char* argv[]) {
         int pid = 0;
         while (std::cin >> tok) {
             if (parse_pid_str(tok, pid)) add_unique_pid(pids, pid);
+       // throw except pid para que no recuerde 
         }
     }
 

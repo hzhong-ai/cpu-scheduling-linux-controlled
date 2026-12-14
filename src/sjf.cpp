@@ -1,8 +1,10 @@
 #include <iostream>
+#include <iomanip>
 #include <vector>
 #include <queue>
 #include <string>
 #include "../lib/process.h"
+#include "../lib/parser.h"
 using namespace std;
 
 struct SjfOrder {
@@ -63,25 +65,24 @@ static void run_sjf(vector<Process>& procs) {
     }
 }
 
-int main() {
-    vector<Process> procs = {
-        {"P1", 0, 5},
-        {"P2", 1, 3},
-        {"P3", 2, 8},
-        {"P4", 3, 2}
-    };
+int main(int argc, char* argv[]) {
+    vector<Process> procs = parse_processes(argc, argv);
+    if (procs.empty()) {
+        cerr << "No se encontraron procesos reales validos en /proc.\n";
+        return 1;
+    }
 
     run_sjf(procs);
 
     cout << "Shortest Job First (Non-preemptive)\n";
-    cout << "Proceso   Llegada   Rafaga   Fin   TAT   Espera\n";
+    cout << left << setw(9) << "PID" << setw(17) << "Proceso"
+         << setw(9) << "Llegada" << setw(9) << "Rafaga"
+         << setw(7) << "Fin" << setw(7) << "TAT" << "Espera\n";
     double sum_wait = 0.0;
     for (const auto& p : procs) {
-        cout << p.name << "        "
-             << p.arrival_time << "         "
-             << p.service_time << "        "
-             << p.finish_time << "     "
-             << p.turnaround_time << "     "
+        cout << left << setw(9) << p.pid << setw(17) << p.name
+             << setw(9) << p.arrival_time << setw(9) << p.service_time
+             << setw(7) << p.finish_time << setw(7) << p.turnaround_time
              << p.waiting_time << "\n";
         sum_wait += p.waiting_time;
     }
