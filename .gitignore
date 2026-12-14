@@ -1,4 +1,6 @@
+build/
 bench_tmp
+rr_tmp
 round_robin
 round_robin_resultado.txt
 *.o
