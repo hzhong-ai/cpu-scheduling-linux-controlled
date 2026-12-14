@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPU Scheduler Studio · Linux /proc + C++17</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- TOPBAR COMPACTA CON BOTONES DE VISTA -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">SO</div>
+      <div class="brand-text">
+        <h1>CPU Scheduler Studio · <code>/proc</code></h1>
+        <span id="host-info" class="host-meta">conectando...</span>
+      </div>
+    </div>
+
+    <!-- BOTONES INTERACTIVOS: SOLO MUESTRA LO QUE PIDES -->
+    <nav class="view-nav" id="view-nav">
+      <button type="button" class="nav-btn active" data-view="sim">1 · Simulación y Nodos</button>
+      <button type="button" class="nav-btn" data-view="compare">2 · Comparativa (5)</button>
+      <button type="button" class="nav-btn" data-view="tests">3 · Linux /proc y Tests</button>
+      <button type="button" class="nav-btn" data-view="rubric">4 · Rúbrica UNSA</button>
+    </nav>
+
+    <div class="top-right">
+      <label class="core-select-box" title="Núcleo Linux con taskset -c">
+        <span>Core</span>
+        <select id="core-select"></select>
+      </label>
+      <button type="button" id="btn-build" class="btn btn-sm">Compilar C++</button>
+      <button type="button" id="btn-theme" class="btn btn-sm" title="Alternar modo claro / oscuro">☾ Oscuro</button>
+      <span id="status-badge" class="status-tag">Listo</span>
+    </div>
+  </header>
+
+  <!-- COCKPIT 100VH SIN DESPERDICIO DE ESPACIO -->
+  <div class="cockpit">
+    <!-- BARRA LATERAL DE CONTROL SIEMPRE ACCESIBLE -->
+    <aside class="sidebar">
+      <section class="side-block">
+        <div class="side-head">
+          <h2>Planificador C++</h2>
+          <span id="active-bin-tag" class="mono-pill">./build/rr</span>
+        </div>
+
+        <div class="algo-list" id="algo-tabs">
+          <button type="button" class="algo-btn active" data-algo="rr">
+            <div><strong>Round Robin</strong><span>Quantum = 3 · FIFO circular</span></div>
+            <em class="role-tag req">Oblig.</em>
+          </button>
+          <button type="button" class="algo-btn" data-algo="fcfs">
+            <div><strong>FCFS</strong><span>Primero en llegar</span></div>
+            <em class="role-tag">Clásico</em>
+          </button>
+          <button type="button" class="algo-btn" data-algo="sjf">
+            <div><strong>SJF</strong><span>Min-Heap menor ráfaga</span></div>
+            <em class="role-tag">Clásico</em>
+          </button>
+          <button type="button" class="algo-btn" data-algo="priority">
+            <div><strong>Prioridad + Aging</strong><span>No apropiativo (T=3)</span></div>
+            <em class="role-tag inv">Inv.</em>
+          </button>
+          <button type="button" class="algo-btn" data-algo="lottery">
+            <div><strong>Lottery Scheduling</strong><span>Boletos · mt19937</span></div>
+            <em class="role-tag inv">Inv.</em>
+          </button>
+        </div>
+
+        <div class="side-actions">
+          <button type="button" id="btn-run-one" class="btn btn-primary full">▶ Ejecutar binario</button>
+          <button type="button" id="btn-run-all" class="btn full">⚖ Comparar 5</button>
+        </div>
+
+        <div class="cmd-box">
+          <span class="cmd-sym">$</span>
+          <code id="cmd-preview">./build/rr</code>
+        </div>
+      </section>
+
+      <section class="side-block side-grow">
+        <div class="side-head">
+          <h2>Entrada <code>/proc</code> (PIDs)</h2>
+          <span id="pid-count" class="mono-pill">Auto (/proc)</span>
+        </div>
+
+        <form id="pid-form" class="pid-form">
+          <input id="inp-pid" type="number" min="2" placeholder="PID real (ej. 1465)" autocomplete="off" />
+          <button type="submit" class="btn btn-primary btn-sm">+</button>
+        </form>
+
+        <div class="side-quick-grid">
+          <button type="button" id="btn-convoy" class="btn btn-sm btn-accent" title="Crea 4 procesos Linux con nice y carga CPU escalonados">Test Convoy</button>
+          <button type="button" id="btn-spawn" class="btn btn-sm">+ Carga CPU</button>
+          <button type="button" id="btn-go-finder" class="btn btn-sm">Buscar App</button>
+          <button type="button" id="btn-clear-pids" class="btn btn-sm">Auto /proc</button>
+        </div>
+
+        <div id="pid-tags" class="pid-stack"></div>
+      </section>
+    </aside>
+
+    <!-- ESCENARIO PRINCIPAL DINAMICO -->
+    <main class="stage">
+      <!-- VISTA 1: NODOS, COLAS EN VIVO, GANTT Y TABLA (SIN SCROLL) -->
+      <section id="view-sim" class="view-pane active">
+        <div class="sim-top-bar">
+          <div class="kpis-inline">
+            <div class="kpi-mini"><span>Espera Prom.</span><strong id="kpi-wait" class="c-sky">--</strong></div>
+            <div class="kpi-mini"><span>TAT Prom.</span><strong id="kpi-tat" class="c-green">--</strong></div>
+            <div class="kpi-mini"><span>Makespan</span><strong id="kpi-makespan" class="c-amber">--</strong></div>
+            <div class="kpi-mini"><span>Equidad Jain</span><strong id="kpi-jain" class="c-sky">--</strong></div>
+            <div class="kpi-mini"><span>Switches</span><strong id="kpi-switches">--</strong></div>
+          </div>
+
+          <div class="player-controls">
+            <button type="button" id="btn-play" class="btn btn-sm btn-primary">▶ Simular</button>
+            <button type="button" id="btn-pause" class="btn btn-sm">⏸</button>
+            <button type="button" id="btn-step-prev" class="btn btn-sm">◀</button>
+            <button type="button" id="btn-step-next" class="btn btn-sm">▶</button>
+            <button type="button" id="btn-reset-play" class="btn btn-sm">⏮</button>
+            <select id="speed-select" class="speed-select" title="Velocidad">
+              <option value="750">0.5x</option>
+              <option value="420" selected>1x</option>
+              <option value="180">2x</option>
+              <option value="85">4x</option>
+            </select>
+            <button type="button" id="btn-reset-nodes" class="btn btn-sm">Ordenar Nodos</button>
+          </div>
+        </div>
+
+        <!-- COLAS + SCRUBBER -->
+        <div class="sim-queues-bar">
+          <div class="scrubber-inline">
+            <span class="mono" style="font-size:11.5px;">t=<strong id="hud-t" class="c-sky">0</strong>/<span id="hud-total">0</span></span>
+            <input id="tick-scrubber" type="range" min="0" max="0" value="0" />
+            <span id="hud-active-proc" class="mono c-sky" style="font-size:11.5px;min-width:110px;text-align:right;">CPU: --</span>
+          </div>
+          <div class="queues-row">
+            <div class="q-cell"><span class="q-lbl">READY</span><div id="q-ready" class="q-items"></div></div>
+            <div class="q-cell q-cpu"><span class="q-lbl">CPU CORE</span><div id="q-cpu" class="q-items"></div></div>
+            <div class="q-cell q-done"><span class="q-lbl">TERMINADOS</span><div id="q-done" class="q-items"></div></div>
+          </div>
+        </div>
+
+        <!-- GRAFO DE NODOS OCUPANDO TODO EL CENTRO -->
+        <div class="canvas-wrap">
+          <div id="node-canvas" class="node-canvas">
+            <svg id="node-wires" class="node-wires"></svg>
+            <div id="nodes-layer" class="nodes-layer"></div>
+          </div>
+          <div id="node-inspector" class="node-inspector">
+            Clic en un nodo, bloque Gantt o fila para ver su ruta exacta · Arrastra cualquier nodo sobre la grilla.
+          </div>
+        </div>
+
+        <!-- PANEL INFERIOR SPLIT: GANTT + TABLA EN LA MISMA PANTALLA -->
+        <div class="sim-bottom-split">
+          <div class="split-panel">
+            <div class="split-head">
+              <strong>Diagrama de Gantt y Carriles</strong>
+              <span id="trace-note" class="muted-xs"></span>
+            </div>
+            <div id="gantt-board" class="gantt-board"></div>
+          </div>
+
+          <div class="split-panel">
+            <div class="split-head">
+              <strong>Detalle por Proceso</strong>
+              <span id="sim-exec-ms" class="mono muted-xs">-- ms</span>
+            </div>
+            <div class="table-scroll">
+              <table class="dark-table">
+                <thead>
+                  <tr>
+                    <th>PID</th>
+                    <th>Proceso</th>
+                    <th class="num">Lleg</th>
+                    <th class="num">Prio</th>
+                    <th class="num">Ráf</th>
+                    <th class="num">Fin</th>
+                    <th class="num">TAT</th>
+                    <th class="num">Esp</th>
+                  </tr>
+                </thead>
+                <tbody id="result-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 2: COMPARATIVA INTERACTIVA CON APACHE ECHARTS -->
+      <section id="view-compare" class="view-pane">
+        <div class="pane-header">
+          <div>
+            <h2>Comparativa de los 5 Planificadores C++ (Apache ECharts)</h2>
+            <p class="muted-xs">Misma entrada real de Linux evaluada en los 5 binarios compilados.</p>
+          </div>
+          <button type="button" id="btn-rerun-compare" class="btn btn-primary btn-sm">↻ Re-ejecutar los 5</button>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">Espera Promedio vs Turnaround (menor es mejor)</div>
+            <div id="echart-bars" class="echart-box"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Perfil Multi-Métrica (Equidad, CPU, Throughput, Velocidad)</div>
+            <div id="echart-radar" class="echart-box"></div>
+          </div>
+        </div>
+
+        <div class="table-scroll" style="flex:1;min-height:150px;">
+          <table class="dark-table">
+            <thead>
+              <tr>
+                <th>Planificador</th>
+                <th class="num">Espera Prom.</th>
+                <th class="num">TAT Prom.</th>
+                <th class="num">Makespan</th>
+                <th class="num">Uso CPU</th>
+                <th class="num">Switches</th>
+                <th class="num">Equidad Jain</th>
+                <th class="num">Tiempo</th>
+                <th class="right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="compare-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VISTA 3: BUSCADOR DE APPS LINUX + SUITE DE PRUEBAS -->
+      <section id="view-tests" class="view-pane">
+        <div class="tests-split">
+          <!-- Explorador Linux /proc -->
+          <div class="panel-box">
+            <div class="pane-header" style="margin-bottom:8px;">
+              <div>
+                <h2>Explorador Nativo <code>/proc/&lt;pid&gt;/stat</code></h2>
+                <p class="muted-xs">Captura apps reales (ej. omacalc, omawrite) o pausa/reanuda procesos.</p>
+              </div>
+              <button type="button" id="btn-finder-reload" class="btn btn-sm">↻ Actualizar</button>
+            </div>
+
+            <div class="row-gap" style="margin-bottom:8px;">
+              <input id="finder-q" type="search" placeholder="Buscar por nombre o PID (ej. omacalc, omawrite, python)..." />
+            </div>
+
+            <div class="quick-filters">
+              <button type="button" class="qfilter" data-q="omacalc">omacalc</button>
+              <button type="button" class="qfilter" data-q="omawrite">omawrite</button>
+              <button type="button" class="qfilter" data-q="python">python</button>
+              <button type="button" class="qfilter" data-q="chromium">chromium</button>
+              <button type="button" class="qfilter" data-q="bash">bash</button>
+              <button type="button" class="qfilter" data-q="">Todos</button>
+            </div>
+
+            <div class="table-scroll" style="flex:1;">
+              <table class="dark-table">
+                <thead>
+                  <tr>
+                    <th>PID</th>
+                    <th>Proceso</th>
+                    <th class="num">Est</th>
+                    <th class="num">Nice</th>
+                    <th class="num">CPU(s)</th>
+                    <th class="right">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="finder-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Suite Automatizada PASS/FAIL -->
+          <div class="panel-box">
+            <div class="pane-header" style="margin-bottom:8px;">
+              <div>
+                <h2>Suite de Pruebas e Invariantes C++</h2>
+                <p class="muted-xs">Verifica compilación, lectura real /proc, fórmulas TAT/Espera y errores.</p>
+              </div>
+              <button type="button" id="btn-suite" class="btn btn-primary btn-sm">▶ Ejecutar Suite</button>
+            </div>
+
+            <div id="suite-board" class="suite-board">
+              <div class="empty-msg">Pulsa <strong>▶ Ejecutar Suite</strong> para correr las 7 pruebas de verificación sobre el proyecto actual.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 4: RUBRICA UNSA Y EVIDENCIAS PARA EL INFORME -->
+      <section id="view-rubric" class="view-pane">
+        <div class="pane-header">
+          <div>
+            <h2>Panel según Rúbrica · Trabajo Final UNSA</h2>
+            <p class="muted-xs">Datos exactos exigidos por la guía del curso listos para mostrar en tu exposición o exportar al PDF.</p>
+          </div>
+          <div class="row-gap">
+            <button type="button" id="btn-export-txt" class="btn btn-sm">⬇ .TXT</button>
+            <button type="button" id="btn-export-csv" class="btn btn-sm">⬇ .CSV</button>
+            <button type="button" id="btn-export-md" class="btn btn-primary btn-sm">⬇ Informe .MD</button>
+          </div>
+        </div>
+
+        <div class="rubric-split">
+          <div class="panel-box">
+            <h3 class="sub-h">Checklist y Resumen Requerido</h3>
+            <div id="rubric-summary" class="rubric-summary"></div>
+          </div>
+
+          <div class="panel-box">
+            <div class="split-head">
+              <h3 class="sub-h">Consola Exacta C++ (<code>stdout</code>) y Procesamiento t=0..N</h3>
+              <button type="button" id="btn-copy-stdout" class="btn btn-sm">Copiar</button>
+            </div>
+            <pre id="raw-stdout" class="mono-pre" style="flex:1;"></pre>
+            <div id="artifacts-list" class="artifacts-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/vendor/echarts.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
