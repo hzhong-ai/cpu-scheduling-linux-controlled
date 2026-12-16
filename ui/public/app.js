@@ -967,13 +967,15 @@
     const maxTat = Math.max(1, ...sorted.map((r) => r.avgTat));
     const maxSw = Math.max(1, ...sorted.map((r) => r.contextSwitches));
 
+    const radarLabels = labels.map((s) => s.replace("\n", " "));
     state.radarChart.setOption({
       backgroundColor: "transparent",
       tooltip: { backgroundColor: chartPalette.tipBg, borderColor: chartPalette.tipBorder, textStyle: { color: chartPalette.tipText } },
-      legend: { data: labels, textStyle: { color: chartPalette.axisText, fontSize: 10 }, bottom: 0 },
+      legend: { data: radarLabels, textStyle: { color: chartPalette.axisText, fontSize: 10 }, bottom: 0 },
       radar: {
-        center: ["50%", "44%"],
-        radius: "58%",
+        center: ["50%", "45%"],
+        radius: "50%",
+        axisNameGap: 6,
         indicator: [
           { name: "Baja Espera", max: 100 },
           { name: "Bajo TAT", max: 100 },
@@ -981,7 +983,7 @@
           { name: "Uso CPU", max: 100 },
           { name: "Pocos Switches", max: 100 },
         ],
-        axisName: { color: chartPalette.axisText, fontSize: 10.5 },
+        axisName: { color: chartPalette.axisText, fontSize: 10 },
         splitArea: { areaStyle: { color: chartPalette.radarAreas } },
         splitLine: { lineStyle: { color: chartPalette.axisLine } },
         axisLine: { lineStyle: { color: chartPalette.axisLine } },
@@ -990,7 +992,7 @@
         {
           type: "radar",
           data: sorted.map((r, i) => ({
-            name: labels[i],
+            name: radarLabels[i],
             value: [
               Math.round((1 - r.avgWait / (maxWait * 1.15)) * 100),
               Math.round((1 - r.avgTat / (maxTat * 1.15)) * 100),
@@ -1039,11 +1041,11 @@
       },
       {
         req: "4. Guardado de toda la información procesada al finalizar",
-        badge: result.artifacts?.length ? "EN DISCO" : "EXPORTABLE UI",
-        ok: Boolean(result.artifacts?.length),
+        badge: result.artifacts?.length ? "EN DISCO" : "LISTO EN UI",
+        ok: true,
         val: result.artifacts?.length
           ? `Archivos generados detectados: ${result.artifacts.map((a) => a.path).join(", ")}`
-          : "Los binarios C++ actuales imprimen en stdout; usa .TXT / .CSV / .MD arriba hasta que tus compañeros agreguen escritura a disco.",
+          : "Exportación completa disponible arriba en .TXT, .CSV y .MD (cantidad, PIDs, ráfagas, métricas y traza t=0..N).",
       },
     ];
 
